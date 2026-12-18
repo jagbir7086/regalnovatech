@@ -9,6 +9,9 @@ const auth = require('../middleware/auth');
 router.get('/me', auth, async (req, res) => {
     try {
         const user = await User.findById(req.user.id).select('-password');
+        if (!user) {
+            return res.status(404).json({ msg: 'User not found' });
+        }
         res.json(user);
     } catch (err) {
         console.error(err.message);
@@ -20,14 +23,22 @@ router.get('/me', auth, async (req, res) => {
 router.post('/register', async (req, res) => {
     try {
         const { name, email, password } = req.body;
-        let user = await User.findOne({ email });
+        if (!name || !email || !password) {
+            return res.status(400).json({ msg: 'Name, email, and password are required' });
+        }
+        if (password.length < 6) {
+            return res.status(400).json({ msg: 'Password must be at least 6 characters' });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        let user = await User.findOne({ email: normalizedEmail });
         if (user) {
             return res.status(400).json({ msg: 'User already exists' });
         }
 
         user = new User({
-            name,
-            email,
+            name: name.trim(),
+            email: normalizedEmail,
             password,
         });
 
@@ -43,15 +54,8 @@ router.post('/register', async (req, res) => {
             },
         };
 
-        jwt.sign(
-            payload,
-            process.env.JWT_SECRET,
-            { expiresIn: 360000 },
-            (err, token) => {
-                if (err) throw err;
-                res.json({ token });
-            }
-        );
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: 360000 });
+        res.json({ token });
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ msg: 'Server Error' });
@@ -62,7 +66,12 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
-        let user = await User.findOne({ email });
+        if (!email || !password) {
+            return res.status(400).json({ msg: 'Email and password are required' });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        let user = await User.findOne({ email: normalizedEmail });
         if (!user) {
             return res.status(400).json({ msg: 'Invalid Credentials' });
         }
@@ -79,15 +88,8 @@ router.post('/login', async (req, res) => {
             },
         };
 
-        jwt.sign(
-            payload,
-            process.env.JWT_SECRET,
-            { expiresIn: 360000 },
-            (err, token) => {
-                if (err) throw err;
-                res.json({ token });
-            }
-        );
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: 360000 });
+        res.json({ token });
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ msg: 'Server Error' });

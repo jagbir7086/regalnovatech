@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../config/api';
 
 const AdminDashboard = () => {
     const [messages, setMessages] = useState([]);
@@ -11,7 +12,7 @@ const AdminDashboard = () => {
         const fetchMessages = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const res = await fetch('http://localhost:5000/api/contact', {
+                const res = await fetch(`${API_BASE_URL}/api/contact`, {
                     headers: {
                         'x-auth-token': token,
                     },

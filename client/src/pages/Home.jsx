@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 // import founderImage from '../assets/founder.jpg'; 
 // const founderImage = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"; // Placeholder image
@@ -20,7 +21,7 @@ const Home = () => {
         e.preventDefault();
         setStatus('sending');
         try {
-            const response = await fetch('http://localhost:5000/api/contact', {
+            const response = await fetch(`${API_BASE_URL}/api/contact`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

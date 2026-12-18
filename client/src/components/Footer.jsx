@@ -30,9 +30,9 @@ const Footer = () => {
                         <div className="footer-col">
                             <h4>Company</h4>
                             <Link to="/about">About Us</Link>
-                            <Link to="/team">Our Team</Link>
-                            <Link to="/careers">Careers</Link>
-                            <Link to="/news">News</Link>
+                            <Link to="/about">Our Team</Link>
+                            <Link to="/services">Solutions</Link>
+                            <Link to="/contact">Careers</Link>
                             <Link to="/admin" style={{ color: 'var(--primary)', marginTop: '0.5rem', display: 'block' }}>Admin Dashboard</Link>
                         </div>
                         <div className="footer-col">
@@ -45,9 +45,9 @@ const Footer = () => {
                         <div className="footer-col">
                             <h4>Support</h4>
                             <Link to="/contact">Contact</Link>
-                            <Link to="/faq">FAQs</Link>
-                            <Link to="/terms">Terms of Service</Link>
-                            <Link to="/privacy">Privacy Policy</Link>
+                            <Link to="/contact">FAQs</Link>
+                            <Link to="/about">About Company</Link>
+                            <Link to="/login">Client Portal</Link>
                         </div>
                     </div>
                 </div>

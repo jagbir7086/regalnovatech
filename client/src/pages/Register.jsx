@@ -1,7 +1,6 @@
 import { useState, useContext } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
+import { AuthContext } from '../context/auth-context';
 const Register = () => {
     const [formData, setFormData] = useState({
         name: '',

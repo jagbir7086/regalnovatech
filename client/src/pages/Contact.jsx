@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -18,7 +19,7 @@ const Contact = () => {
         e.preventDefault();
         setStatus('sending');
         try {
-            const response = await fetch('http://localhost:5000/api/contact', {
+            const response = await fetch(`${API_BASE_URL}/api/contact`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -103,7 +104,7 @@ const Contact = () => {
                                         onChange={onChange}
                                         required
                                         placeholder="Your Name"
-                                        autocomplete="name"
+                                        autoComplete="name"
                                     />
                                 </div>
                                 <div className="form-group">
@@ -117,7 +118,7 @@ const Contact = () => {
                                         onChange={onChange}
                                         required
                                         placeholder="your@email.com"
-                                        autocomplete="email"
+                                        autoComplete="email"
                                     />
                                 </div>
                                 <div className="form-group">
@@ -131,7 +132,7 @@ const Contact = () => {
                                         onChange={onChange}
                                         required
                                         placeholder="Project Inquiry..."
-                                        autocomplete="off"
+                                        autoComplete="off"
                                     />
                                 </div>
                                 <div className="form-group">
@@ -145,7 +146,7 @@ const Contact = () => {
                                         onChange={onChange}
                                         required
                                         placeholder="How can we help you?"
-                                        autocomplete="off"
+                                        autoComplete="off"
                                     ></textarea>
                                 </div>
                                 <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={status === 'sending'}>
