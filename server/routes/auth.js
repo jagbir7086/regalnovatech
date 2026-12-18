@@ -5,6 +5,17 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const auth = require('../middleware/auth');
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const sanitizeUser = (user) => ({
+    _id: user._id,
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+});
+
 // Get logged in user context
 router.get('/me', auth, async (req, res) => {
     try {
@@ -12,32 +23,53 @@ router.get('/me', auth, async (req, res) => {
         if (!user) {
             return res.status(404).json({ msg: 'User not found' });
         }
-        res.json(user);
+        res.json(sanitizeUser(user));
     } catch (err) {
         console.error(err.message);
-        res.status(500).send('Server Error');
+        res.status(500).json({ msg: 'Server Error' });
     }
 });
 
 // Register
 router.post('/register', async (req, res) => {
     try {
-        const { name, email, password } = req.body;
-        if (!name || !email || !password) {
+        const { name, email, password } = req.body || {};
+
+        if (
+            typeof name !== 'string' ||
+            typeof email !== 'string' ||
+            typeof password !== 'string'
+        ) {
             return res.status(400).json({ msg: 'Name, email, and password are required' });
+        }
+
+        const trimmedName = name.trim();
+        const normalizedEmail = email.trim().toLowerCase();
+
+        if (!trimmedName || !normalizedEmail || !password) {
+            return res.status(400).json({ msg: 'Name, email, and password are required' });
+        }
+        if (trimmedName.length < 2) {
+            return res.status(400).json({ msg: 'Name must be at least 2 characters' });
+        }
+        if (!EMAIL_REGEX.test(normalizedEmail)) {
+            return res.status(400).json({ msg: 'Please enter a valid email address' });
         }
         if (password.length < 6) {
             return res.status(400).json({ msg: 'Password must be at least 6 characters' });
         }
+        if (!process.env.JWT_SECRET) {
+            console.error('JWT_SECRET environment variable is not set');
+            return res.status(500).json({ msg: 'Server configuration error' });
+        }
 
-        const normalizedEmail = email.trim().toLowerCase();
         let user = await User.findOne({ email: normalizedEmail });
         if (user) {
-            return res.status(400).json({ msg: 'User already exists' });
+            return res.status(400).json({ msg: 'An account with this email already exists' });
         }
 
         user = new User({
-            name: name.trim(),
+            name: trimmedName,
             email: normalizedEmail,
             password,
         });
@@ -50,13 +82,16 @@ router.post('/register', async (req, res) => {
         const payload = {
             user: {
                 id: user.id,
-                role: user.role
+                role: user.role,
             },
         };
 
-        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: 360000 });
-        res.json({ token });
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
+        res.status(201).json({ token, user: sanitizeUser(user) });
     } catch (err) {
+        if (err.code === 11000) {
+            return res.status(400).json({ msg: 'An account with this email already exists' });
+        }
         console.error(err.message);
         res.status(500).json({ msg: 'Server Error' });
     }
@@ -65,31 +100,43 @@ router.post('/register', async (req, res) => {
 // Login
 router.post('/login', async (req, res) => {
     try {
-        const { email, password } = req.body;
-        if (!email || !password) {
+        const { email, password } = req.body || {};
+
+        if (typeof email !== 'string' || typeof password !== 'string') {
             return res.status(400).json({ msg: 'Email and password are required' });
         }
 
         const normalizedEmail = email.trim().toLowerCase();
-        let user = await User.findOne({ email: normalizedEmail });
+        if (!normalizedEmail || !password) {
+            return res.status(400).json({ msg: 'Email and password are required' });
+        }
+        if (!EMAIL_REGEX.test(normalizedEmail)) {
+            return res.status(400).json({ msg: 'Please enter a valid email address' });
+        }
+        if (!process.env.JWT_SECRET) {
+            console.error('JWT_SECRET environment variable is not set');
+            return res.status(500).json({ msg: 'Server configuration error' });
+        }
+
+        const user = await User.findOne({ email: normalizedEmail });
         if (!user) {
-            return res.status(400).json({ msg: 'Invalid Credentials' });
+            return res.status(400).json({ msg: 'Invalid email or password' });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return res.status(400).json({ msg: 'Invalid Credentials' });
+            return res.status(400).json({ msg: 'Invalid email or password' });
         }
 
         const payload = {
             user: {
                 id: user.id,
-                role: user.role
+                role: user.role,
             },
         };
 
-        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: 360000 });
-        res.json({ token });
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
+        res.json({ token, user: sanitizeUser(user) });
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ msg: 'Server Error' });

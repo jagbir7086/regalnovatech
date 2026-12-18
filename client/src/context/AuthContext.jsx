@@ -11,8 +11,10 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = useCallback(async () => {
         const token = localStorage.getItem('token');
         if (!token) {
+            setUser(null);
+            setIsAuthenticated(false);
             setLoading(false);
-            return;
+            return null;
         }
 
         try {
@@ -23,13 +25,16 @@ export const AuthProvider = ({ children }) => {
             });
             setUser(res.data);
             setIsAuthenticated(true);
+            setLoading(false);
+            return res.data;
         } catch (err) {
             console.error(err);
             localStorage.removeItem('token');
             setUser(null);
             setIsAuthenticated(false);
+            setLoading(false);
+            return null;
         }
-        setLoading(false);
     }, []);
 
     useEffect(() => {
@@ -66,13 +71,25 @@ export const AuthProvider = ({ children }) => {
     const login = async (formData) => {
         const res = await axios.post(`${API_BASE_URL}/api/auth/login`, formData);
         localStorage.setItem('token', res.data.token);
-        await checkAuth(); // Refetch user info
+        if (res.data.user) {
+            setUser(res.data.user);
+            setIsAuthenticated(true);
+            setLoading(false);
+            return res.data.user;
+        }
+        return checkAuth();
     };
 
     const register = async (formData) => {
         const res = await axios.post(`${API_BASE_URL}/api/auth/register`, formData);
         localStorage.setItem('token', res.data.token);
-        await checkAuth(); // Refetch user info
+        if (res.data.user) {
+            setUser(res.data.user);
+            setIsAuthenticated(true);
+            setLoading(false);
+            return res.data.user;
+        }
+        return checkAuth();
     };
 
     const logout = () => {

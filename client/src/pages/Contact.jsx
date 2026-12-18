@@ -11,13 +11,21 @@ const Contact = () => {
 
     const { name, email, subject, message } = formData;
 
-    const onChange = e => setFormData({ ...formData, [e.target.name]: e.target.value });
+    const [status, setStatus] = useState('idle');
+    const [feedback, setFeedback] = useState('');
 
-    const [status, setStatus] = useState('');
+    const onChange = e => {
+        if (status !== 'idle' && status !== 'sending') {
+            setStatus('idle');
+            setFeedback('');
+        }
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
 
     const onSubmit = async e => {
         e.preventDefault();
         setStatus('sending');
+        setFeedback('');
         try {
             const response = await fetch(`${API_BASE_URL}/api/contact`, {
                 method: 'POST',
@@ -27,20 +35,20 @@ const Contact = () => {
                 body: JSON.stringify(formData)
             });
 
+            const data = await response.json().catch(() => ({}));
+
             if (response.ok) {
                 setStatus('success');
-                alert('Thank you for your message. We have received it and will be in touch shortly.');
+                setFeedback(data.msg || 'Thank you for your message. We will be in touch shortly.');
                 setFormData({ name: '', email: '', subject: '', message: '' });
             } else {
                 setStatus('error');
-                alert('Something went wrong. Please try again.');
+                setFeedback(data.msg || 'Something went wrong. Please try again.');
             }
         } catch (err) {
             setStatus('error');
             console.error(err);
-            alert('Failed to send message. Please check your connection.');
-        } finally {
-            setStatus('');
+            setFeedback('Failed to send message. Please check your connection and try again.');
         }
     };
 
@@ -58,7 +66,7 @@ const Contact = () => {
 
             <section className="section">
                 <div className="container animate-slide-up">
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '4rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '2.5rem' }}>
 
                         {/* Contact Info */}
                         <div className="glass-panel" style={{ padding: '3rem', borderRadius: '16px' }}>
@@ -92,9 +100,18 @@ const Contact = () => {
                         {/* Contact Form */}
                         <div>
                             <form className="auth-form" onSubmit={onSubmit} style={{ width: '100%', maxWidth: 'none' }}>
-                                <h3 style={{ marginBottom: '2rem', textAlign: 'center' }}>Send a Message</h3>
+                                <h3 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Send a Message</h3>
+                                {feedback && (
+                                    <div
+                                        className={`alert ${status === 'success' ? 'alert-success' : 'alert-error'}`}
+                                        role={status === 'success' ? 'status' : 'alert'}
+                                        aria-live="polite"
+                                    >
+                                        {feedback}
+                                    </div>
+                                )}
                                 <div className="form-group">
-                                    <label className="form-label" htmlFor="contact-name">Name</label>
+                                    <label className="form-label" htmlFor="contact-name">Full Name</label>
                                     <input
                                         type="text"
                                         className="form-input"
@@ -103,12 +120,12 @@ const Contact = () => {
                                         value={name}
                                         onChange={onChange}
                                         required
-                                        placeholder="Your Name"
+                                        placeholder="e.g. John Doe"
                                         autoComplete="name"
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label className="form-label" htmlFor="contact-email">Email</label>
+                                    <label className="form-label" htmlFor="contact-email">Email Address</label>
                                     <input
                                         type="email"
                                         className="form-input"
@@ -117,7 +134,7 @@ const Contact = () => {
                                         value={email}
                                         onChange={onChange}
                                         required
-                                        placeholder="your@email.com"
+                                        placeholder="john@company.com"
                                         autoComplete="email"
                                     />
                                 </div>

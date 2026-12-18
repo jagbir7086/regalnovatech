@@ -2,15 +2,15 @@ const About = () => {
     return (
         <div className="about-page" style={{ minHeight: '100vh', paddingBottom: '4rem' }}>
             {/* Hero Section */}
-            <div className="hero" style={{ padding: '8rem 0 5rem', background: 'var(--bg-gradient)', position: 'relative', overflow: 'hidden' }}>
+            <div className="hero" style={{ minHeight: '60vh', padding: 'calc(var(--header-height) + 4rem) 0 4rem', background: 'var(--bg-gradient)', position: 'relative', overflow: 'hidden' }}>
                 <div className="container text-center animate-fade-in">
-                    <span className="section-label" style={{ color: 'var(--primary)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '2px', display: 'block', marginBottom: '1.5rem' }}>
+                    <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>
                         Discover Our Story
                     </span>
-                    <h1 style={{ fontSize: 'clamp(3rem, 6vw, 4.5rem)', marginBottom: '1.5rem', color: 'var(--text-main)' }}>
+                    <h1 style={{ fontSize: 'clamp(2.25rem, 6vw, 4.25rem)', marginBottom: '1.25rem', color: 'var(--text-main)' }}>
                         About <span className="text-gradient">RegalNovaTech</span>
                     </h1>
-                    <p style={{ maxWidth: '800px', margin: '0 auto', fontSize: '1.25rem', color: 'var(--text-muted)', lineHeight: '1.8' }}>
+                    <p style={{ maxWidth: '800px', margin: '0 auto', fontSize: '1.15rem', color: 'var(--text-muted)', lineHeight: '1.8' }}>
                         We are architects of the digital future, blending strategic vision with engineering excellence to build the infrastructure of tomorrow.
                     </p>
                 </div>
@@ -19,8 +19,8 @@ const About = () => {
             {/* Mission Section */}
             <section className="section" style={{ position: 'relative', zIndex: 1 }}>
                 <div className="container animate-slide-up">
-                    <div className="glass-panel" style={{ padding: '4rem', borderRadius: 'var(--radius-lg)', display: 'flex', gap: '4rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                        <div className="about-text" style={{ flex: '1 1 400px' }}>
+                    <div className="glass-panel" style={{ padding: 'clamp(1.5rem, 4vw, 4rem)', borderRadius: 'var(--radius-lg)', display: 'flex', gap: '2.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <div className="about-text" style={{ flex: '1 1 280px', minWidth: 0 }}>
                             <h2 style={{ fontSize: '2.5rem', marginBottom: '1.5rem', color: 'var(--text-main)' }}>Our Mission</h2>
                             <p style={{ fontSize: '1.1rem', marginBottom: '1.5rem', color: 'var(--text-muted)', lineHeight: '1.8' }}>
                                 At RegalNovaTech, our mission is to empower enterprises with the technology they need to thrive in a rapidly evolving digital landscape. We don't just build software; we build competitive advantages.
@@ -44,7 +44,7 @@ const About = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="about-image" style={{ flex: '1 1 400px', position: 'relative' }}>
+                        <div className="about-image" style={{ flex: '1 1 280px', minWidth: 0, position: 'relative' }}>
                             <div style={{ position: 'absolute', inset: '-15px', background: 'linear-gradient(135deg, var(--primary), var(--secondary))', borderRadius: 'var(--radius-lg)', filter: 'blur(25px)', opacity: '0.4', zIndex: -1 }}></div>
                             <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Our Corporate Office" style={{ width: '100%', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(255,255,255,0.1)' }} />
                         </div>
@@ -63,7 +63,7 @@ const About = () => {
                         </p>
                     </div>
 
-                    <div className="services-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem' }}>
+                    <div className="services-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '2.5rem' }}>
                         {/* Jagbir - Founder & CEO */}
                         <div className="service-card" style={{ textAlign: 'center', background: 'var(--bg-card)', padding: '3.5rem 2rem' }}>
                             <div style={{ position: 'relative', display: 'inline-block', marginBottom: '2.5rem' }}>

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { API_BASE_URL } from '../config/api';
-
-// import founderImage from '../assets/founder.jpg'; 
-// const founderImage = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80"; // Placeholder image
+import { AuthContext } from '../context/auth-context';
 
 const Home = () => {
+    const { isAuthenticated } = useContext(AuthContext);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -13,13 +12,21 @@ const Home = () => {
         message: ''
     });
 
-    const [status, setStatus] = useState('');
+    const [status, setStatus] = useState('idle');
+    const [feedback, setFeedback] = useState('');
 
-    const onChange = e => setFormData({ ...formData, [e.target.name]: e.target.value });
+    const onChange = e => {
+        if (status !== 'idle' && status !== 'sending') {
+            setStatus('idle');
+            setFeedback('');
+        }
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
 
     const onSubmit = async e => {
         e.preventDefault();
         setStatus('sending');
+        setFeedback('');
         try {
             const response = await fetch(`${API_BASE_URL}/api/contact`, {
                 method: 'POST',
@@ -29,20 +36,20 @@ const Home = () => {
                 body: JSON.stringify(formData)
             });
 
+            const data = await response.json().catch(() => ({}));
+
             if (response.ok) {
                 setStatus('success');
-                alert('Thank you for your message. We have received it and will be in touch shortly.');
+                setFeedback(data.msg || 'Thank you for your message. We will be in touch shortly.');
                 setFormData({ name: '', email: '', subject: '', message: '' });
             } else {
                 setStatus('error');
-                alert('Something went wrong. Please try again.');
+                setFeedback(data.msg || 'Something went wrong. Please try again.');
             }
         } catch (err) {
             setStatus('error');
             console.error(err);
-            alert('Failed to send message. Please check your connection.');
-        } finally {
-            setStatus('');
+            setFeedback('Failed to send message. Please check your connection and try again.');
         }
     };
 
@@ -90,8 +97,10 @@ const Home = () => {
                         We build the digital infrastructure of tomorrow. From AI-driven insights to scalable cloud ecosystems, RegalNovaTech is your partner in innovation.
                     </p>
                     <div className="hero-buttons">
-                        <Link to="/register" className="btn btn-primary">Start Your Journey</Link>
-                        <Link to="/about" className="btn btn-outline">Explore Solutions</Link>
+                        <Link to={isAuthenticated ? '/dashboard' : '/signup'} className="btn btn-primary">
+                            {isAuthenticated ? 'Go to Dashboard' : 'Start Your Journey'}
+                        </Link>
+                        <Link to="/services" className="btn btn-outline">Explore Solutions</Link>
                     </div>
 
                     {/* Stats Bar */}
@@ -148,7 +157,7 @@ const Home = () => {
                         </p>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem', marginTop: '3rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '2.5rem', marginTop: '3rem' }}>
 
 
 
@@ -213,8 +222,17 @@ const Home = () => {
                         <p>Let's discuss how we can accelerate your digital transformation.</p>
                     </div>
 
-                    <div className="auth-form">
+                    <div className="auth-form" style={{ maxWidth: '560px' }}>
                         <form onSubmit={onSubmit}>
+                            {feedback && (
+                                <div
+                                    className={`alert ${status === 'success' ? 'alert-success' : 'alert-error'}`}
+                                    role={status === 'success' ? 'status' : 'alert'}
+                                    aria-live="polite"
+                                >
+                                    {feedback}
+                                </div>
+                            )}
                             <div className="form-group">
                                 <label className="form-label" htmlFor="home-name">Full Name</label>
                                 <input
